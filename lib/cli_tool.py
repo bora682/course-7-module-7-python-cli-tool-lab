@@ -1,42 +1,41 @@
-# cli_tool.py
-
+# lib/cli_tool.py
 import argparse
-from models import Task, User
+from lib.models import Task, User  # important: package import
 
-# Global dictionary to store users and their tasks
 users = {}
 
-# TODO: Implement function to add a task for a user
 def add_task(args):
-    # - Check if the user exists, if not, create one
-    # - Create a new Task with the given title
-    # - Add the task to the user's task list
-    pass
+    user = users.get(args.user)
+    if not user:
+        user = User(args.user)
+        users[args.user] = user
+    task = Task(args.title)
+    user.add_task(task)
 
-# TODO: Implement function to mark a task as complete
 def complete_task(args):
-    # - Look up the user by name
-    # - Look up the task by title
-    # - Mark the task as complete
-    # - Print appropriate error messages if not found
-    pass
+    user = users.get(args.user)
+    if not user:
+        print("User not found.")
+        return
+    task = user.get_task_by_title(args.title)
+    if not task:
+        print("Task not found.")
+        return
+    task.complete()
 
-# CLI entry point
 def main():
     parser = argparse.ArgumentParser(description="Task Manager CLI")
     subparsers = parser.add_subparsers()
 
-    # Subparser for adding tasks
-    add_parser = subparsers.add_parser("add-task", help="Add a task for a user")
-    add_parser.add_argument("user")
-    add_parser.add_argument("title")
-    add_parser.set_defaults(func=add_task)
+    p_add = subparsers.add_parser("add-task", help="Add a task for a user")
+    p_add.add_argument("user")
+    p_add.add_argument("title")
+    p_add.set_defaults(func=add_task)
 
-    # Subparser for completing tasks
-    complete_parser = subparsers.add_parser("complete-task", help="Complete a user's task")
-    complete_parser.add_argument("user")
-    complete_parser.add_argument("title")
-    complete_parser.set_defaults(func=complete_task)
+    p_done = subparsers.add_parser("complete-task", help="Complete a user's task")
+    p_done.add_argument("user")
+    p_done.add_argument("title")
+    p_done.set_defaults(func=complete_task)
 
     args = parser.parse_args()
     if hasattr(args, "func"):
